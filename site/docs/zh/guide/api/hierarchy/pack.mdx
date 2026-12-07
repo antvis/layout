@@ -15,21 +15,27 @@ import { LayoutDemo } from '../../../../components/LayoutDemo';
 
 ## 用法
 
+下面的 7 个节点对应上图的 7 个圆，包括 1 个根圆、2 个分组圆和 4 个叶子圆。
+
 ```ts
 import { PackLayout } from '@antv/layout';
 
 const layout = new PackLayout({
-  width: 600,
-  height: 400,
+  width: 400,
+  height: 280,
   padding: 8,
   nodeValue: 'node.value',
 });
 
 await layout.execute({
   nodes: [
-    { id: '研发' },
-    { id: '接口', parentId: '研发', value: 36 },
-    { id: '测试', parentId: '研发', value: 9 },
+    { id: 'Workspace' },
+    { id: 'Engineering', parentId: 'Workspace' },
+    { id: 'Design', parentId: 'Workspace' },
+    { id: 'API', parentId: 'Engineering', value: 36 },
+    { id: 'Tests', parentId: 'Engineering', value: 9 },
+    { id: 'Research', parentId: 'Design', value: 25 },
+    { id: 'UI', parentId: 'Design', value: 16 },
   ],
 });
 

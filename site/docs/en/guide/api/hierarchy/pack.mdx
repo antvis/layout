@@ -15,21 +15,27 @@ Arrange a weighted hierarchy as nested circles. Parent circles enclose their chi
 
 ## Usage
 
+The diagram draws one circle for each of the seven nodes below, including one root, two groups, and four leaves.
+
 ```ts
 import { PackLayout } from '@antv/layout';
 
 const layout = new PackLayout({
-  width: 600,
-  height: 400,
+  width: 400,
+  height: 280,
   padding: 8,
   nodeValue: 'node.value',
 });
 
 await layout.execute({
   nodes: [
-    { id: 'Engineering' },
+    { id: 'Workspace' },
+    { id: 'Engineering', parentId: 'Workspace' },
+    { id: 'Design', parentId: 'Workspace' },
     { id: 'API', parentId: 'Engineering', value: 36 },
     { id: 'Tests', parentId: 'Engineering', value: 9 },
+    { id: 'Research', parentId: 'Design', value: 25 },
+    { id: 'UI', parentId: 'Design', value: 16 },
   ],
 });
 
