@@ -1,5 +1,6 @@
 import {
   AntVDagreLayout,
+  CirclePackingLayout,
   CircularLayout,
   ComboCombinedLayout,
   ConcentricLayout,
@@ -14,7 +15,6 @@ import {
   IndentedLayout,
   MDSLayout,
   MindmapLayout,
-  PackLayout,
   RadialLayout,
   RandomLayout,
 } from '@antv/layout';
@@ -433,7 +433,7 @@ const mindmap = makeGraph(
   ],
 );
 
-const pack = makeGraph([
+const circlePacking = makeGraph([
   {
     id: 'Workspace',
     label: '',
@@ -758,11 +758,11 @@ export const layoutDemoConfigs = {
     showLabels: true,
     curve: 'horizontal',
   },
-  pack: {
+  'circle-packing': {
     title: 'Work by team',
-    data: pack,
+    data: circlePacking,
     createLayout: () =>
-      new PackLayout({
+      new CirclePackingLayout({
         width: 400,
         height: 280,
         padding: 8,

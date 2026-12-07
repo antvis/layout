@@ -1,26 +1,26 @@
 ---
-title: Pack 圆形打包布局
+title: Circle Packing 圆形打包布局
 ---
 
 import { Badge } from '@theme';
 import { LayoutDemo } from '../../../../components/LayoutDemo';
 
-# Pack 圆形打包布局
+# Circle Packing 圆形打包布局
 
 <Badge text="Non-Iterative" type="tip" />
 
 将带权重的层级数据排列为嵌套圆。父圆包住子圆，叶子圆的面积与权重成正比。
 
-<LayoutDemo type="pack" />
+<LayoutDemo type="circle-packing" />
 
 ## 用法
 
 下面的 7 个节点对应上图的 7 个圆，包括 1 个根圆、2 个分组圆和 4 个叶子圆。
 
 ```ts
-import { PackLayout } from '@antv/layout';
+import { CirclePackingLayout } from '@antv/layout';
 
-const layout = new PackLayout({
+const layout = new CirclePackingLayout({
   width: 400,
   height: 280,
   padding: 8,

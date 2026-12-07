@@ -3,19 +3,19 @@ import type { GraphNode, ID } from '../../types';
 import { normalizeViewport } from '../../util';
 import { formatNumberFn } from '../../util/format';
 import { BaseLayout } from '../base-layout';
-import type { PackLayoutOptions } from './types';
+import type { CirclePackingLayoutOptions } from './types';
 
-export type { PackLayoutOptions };
+export type { CirclePackingLayoutOptions };
 
 /**
  * <zh/> 圆形打包布局：按 parentId 嵌套圆，输出圆心及直径 size。
  *
- * <en/> Circle packing layout: nest circles by parentId and output centers and diameters as size.
+ * <en/> The Circle Packing layout nests circles by parentId and outputs their centers and diameters.
  */
-export class PackLayout extends BaseLayout<PackLayoutOptions> {
-  id = 'pack';
+export class CirclePackingLayout extends BaseLayout<CirclePackingLayoutOptions> {
+  id = 'circle-packing';
 
-  protected getDefaultOptions(): PackLayoutOptions {
+  protected getDefaultOptions(): CirclePackingLayoutOptions {
     return { padding: 0, nodeValue: 1 };
   }
 
@@ -37,7 +37,7 @@ export class PackLayout extends BaseLayout<PackLayoutOptions> {
       (node) => children.get(node?.id ?? null),
     );
     if (root.descendants().length !== nodes.length + (root.data ? 0 : 1)) {
-      throw new Error('Invalid or cyclic parentId in PackLayout.');
+      throw new Error('Invalid or cyclic parentId in CirclePackingLayout.');
     }
 
     const nodeValue = formatNumberFn(this.options.nodeValue, 1);

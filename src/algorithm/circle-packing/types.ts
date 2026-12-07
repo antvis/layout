@@ -1,7 +1,7 @@
 import type { Expr, NodeData } from '../../types';
 import type { BaseLayoutOptions } from '../types';
 
-export interface PackLayoutOptions extends BaseLayoutOptions {
+export interface CirclePackingLayoutOptions extends BaseLayoutOptions {
   /**
    * <zh/> 同级圆之间以及父圆与子圆之间的近似间距，默认为 0。
    *

@@ -1,8 +1,8 @@
-import { PackLayout, type GraphNode } from '@/src';
+import { CirclePackingLayout, type GraphNode } from '@/src';
 
-describe('layout pack', () => {
+describe('layout circle-packing', () => {
   it('packs a hierarchy and scales leaf circle area by weight', async () => {
-    const layout = new PackLayout({
+    const layout = new CirclePackingLayout({
       width: 400,
       height: 300,
       center: [30, 40],
@@ -42,7 +42,11 @@ describe('layout pack', () => {
   });
 
   it('packs multiple roots with equal sizes when no weight is positive', async () => {
-    const layout = new PackLayout({ width: 200, height: 200, nodeValue: 0 });
+    const layout = new CirclePackingLayout({
+      width: 200,
+      height: 200,
+      nodeValue: 0,
+    });
     await layout.execute({ nodes: [{ id: 'a' }, { id: 'b' }] });
 
     const nodes: GraphNode[] = [];
@@ -64,7 +68,7 @@ describe('layout pack', () => {
       ],
     },
   ])('rejects a $reason', async ({ nodes }) => {
-    const layout = new PackLayout();
+    const layout = new CirclePackingLayout();
     await expect(layout.execute({ nodes })).rejects.toThrow('parentId');
   });
 });

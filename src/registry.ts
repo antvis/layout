@@ -1,4 +1,5 @@
 import { AntVDagreLayout } from './algorithm/antv-dagre';
+import { CirclePackingLayout } from './algorithm/circle-packing';
 import { CircularLayout } from './algorithm/circular';
 import { ConcentricLayout } from './algorithm/concentric';
 import { D3ForceLayout } from './algorithm/d3-force';
@@ -9,12 +10,12 @@ import { ForceAtlas2Layout } from './algorithm/force-atlas2';
 import { FruchtermanLayout } from './algorithm/fruchterman';
 import { GridLayout } from './algorithm/grid';
 import { MDSLayout } from './algorithm/mds';
-import { PackLayout } from './algorithm/pack';
 import { RadialLayout } from './algorithm/radial';
 import { RandomLayout } from './algorithm/random';
 
 export const registry: Record<string, any> = {
   'antv-dagre': AntVDagreLayout,
+  'circle-packing': CirclePackingLayout,
   'd3-force-3d': D3Force3DLayout,
   'd3-force': D3ForceLayout,
   'force-atlas2': ForceAtlas2Layout,
@@ -25,7 +26,6 @@ export const registry: Record<string, any> = {
   fruchterman: FruchtermanLayout,
   grid: GridLayout,
   mds: MDSLayout,
-  pack: PackLayout,
   radial: RadialLayout,
   random: RandomLayout,
 };

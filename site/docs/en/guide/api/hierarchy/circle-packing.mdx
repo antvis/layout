@@ -1,26 +1,26 @@
 ---
-title: Pack Layout
+title: Circle Packing
 ---
 
 import { Badge } from '@theme';
 import { LayoutDemo } from '../../../../components/LayoutDemo';
 
-# Pack Layout
+# Circle Packing
 
 <Badge text="Non-Iterative" type="tip" />
 
 Arrange a weighted hierarchy as nested circles. Parent circles enclose their children, and each leaf circle's area is proportional to its weight.
 
-<LayoutDemo type="pack" />
+<LayoutDemo type="circle-packing" />
 
 ## Usage
 
 The diagram draws one circle for each of the seven nodes below, including one root, two groups, and four leaves.
 
 ```ts
-import { PackLayout } from '@antv/layout';
+import { CirclePackingLayout } from '@antv/layout';
 
-const layout = new PackLayout({
+const layout = new CirclePackingLayout({
   width: 400,
   height: 280,
   padding: 8,

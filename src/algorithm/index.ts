@@ -4,6 +4,10 @@ export {
   isLayoutWithIterations,
   type BaseLayoutOptions,
 } from './base-layout';
+export {
+  CirclePackingLayout,
+  type CirclePackingLayoutOptions,
+} from './circle-packing';
 export { CircularLayout, type CircularLayoutOptions } from './circular';
 export {
   ComboCombinedLayout,
@@ -27,7 +31,6 @@ export { IndentedLayout, type IndentedLayoutOptions } from './indented';
 export { MindmapLayout, type MindmapLayoutOptions } from './mindmap';
 export { FishboneLayout, type FishboneLayoutOptions } from './fishbone';
 export { MDSLayout, type MDSLayoutOptions } from './mds';
-export { PackLayout, type PackLayoutOptions } from './pack';
 export { RadialLayout, type RadialLayoutOptions } from './radial';
 export { RandomLayout, type RandomLayoutOptions } from './random';
 export * from './types';
