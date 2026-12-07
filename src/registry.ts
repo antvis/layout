@@ -9,6 +9,7 @@ import { ForceAtlas2Layout } from './algorithm/force-atlas2';
 import { FruchtermanLayout } from './algorithm/fruchterman';
 import { GridLayout } from './algorithm/grid';
 import { MDSLayout } from './algorithm/mds';
+import { PackLayout } from './algorithm/pack';
 import { RadialLayout } from './algorithm/radial';
 import { RandomLayout } from './algorithm/random';
 
@@ -24,6 +25,7 @@ export const registry: Record<string, any> = {
   fruchterman: FruchtermanLayout,
   grid: GridLayout,
   mds: MDSLayout,
+  pack: PackLayout,
   radial: RadialLayout,
   random: RandomLayout,
 };

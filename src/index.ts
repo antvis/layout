@@ -30,6 +30,8 @@ export {
   type MindmapLayoutOptions,
   MDSLayout,
   type MDSLayoutOptions,
+  PackLayout,
+  type PackLayoutOptions,
   RadialLayout,
   type RadialLayoutOptions,
   RandomLayout,
