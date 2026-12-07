@@ -1,0 +1,48 @@
+---
+title: Pack Layout
+---
+
+import { Badge } from '@theme';
+import { LayoutDemo } from '../../../../components/LayoutDemo';
+
+# Pack Layout
+
+<Badge text="Non-Iterative" type="tip" />
+
+Arrange a weighted hierarchy as nested circles. Parent circles enclose their children, and each leaf circle's area is proportional to its weight.
+
+<LayoutDemo type="pack" />
+
+## Usage
+
+```ts
+import { PackLayout } from '@antv/layout';
+
+const layout = new PackLayout({
+  width: 600,
+  height: 400,
+  padding: 8,
+  nodeValue: 'node.value',
+});
+
+await layout.execute({
+  nodes: [
+    { id: 'Engineering' },
+    { id: 'API', parentId: 'Engineering', value: 36 },
+    { id: 'Tests', parentId: 'Engineering', value: 9 },
+  ],
+});
+
+layout.forEachNode(({ id, x, y, size }) => console.log(id, x, y, size));
+```
+
+Use `parentId` to reference a parent in the same node list. Nodes without a parent are packed at the top level. Each result includes the circle center `x`, `y` and its diameter `size`.
+
+## Main options
+
+| Option      | Description                                                                          | Type                                     | Default |
+| ----------- | ------------------------------------------------------------------------------------ | ---------------------------------------- | ------- |
+| `padding`   | Approximate gap between sibling circles and between a parent circle and its children | `number`                                 | `0`     |
+| `nodeValue` | Leaf weight as a number, an expression such as `'node.value'`, or a callback         | `number \| string \| ((node) => number)` | `1`     |
+
+When all weights are non-positive or invalid, each leaf gets equal weight.

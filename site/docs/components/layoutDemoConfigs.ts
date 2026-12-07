@@ -14,6 +14,7 @@ import {
   IndentedLayout,
   MDSLayout,
   MindmapLayout,
+  PackLayout,
   RadialLayout,
   RandomLayout,
 } from '@antv/layout';
@@ -27,6 +28,7 @@ export type LayoutDemoConfig = {
   data: GraphData;
   createLayout: (onTick: LayoutCallback) => Layout<any> & { destroy(): void };
   shape?: 'circle' | 'rect';
+  useLayoutSize?: boolean;
   showLabels?: boolean;
   animated?: boolean;
   displaySize?: [number, number];
@@ -431,6 +433,54 @@ const mindmap = makeGraph(
   ],
 );
 
+const pack = makeGraph([
+  {
+    id: 'Workspace',
+    label: '',
+    style: { fill: '#F8FAFC', stroke: '#94A3B8' },
+  },
+  {
+    id: 'Engineering',
+    parentId: 'Workspace',
+    label: '',
+    style: { fill: '#EFF6FF', stroke: '#60A5FA' },
+  },
+  {
+    id: 'Design',
+    parentId: 'Workspace',
+    label: '',
+    style: { fill: '#F5F3FF', stroke: '#A78BFA' },
+  },
+  {
+    id: 'API',
+    parentId: 'Engineering',
+    value: 36,
+    label: 'API 36',
+    style: { fill: '#BFDBFE', stroke: '#60A5FA' },
+  },
+  {
+    id: 'Tests',
+    parentId: 'Engineering',
+    value: 9,
+    label: 'Tests 9',
+    style: { fill: '#BFDBFE', stroke: '#60A5FA' },
+  },
+  {
+    id: 'Research',
+    parentId: 'Design',
+    value: 25,
+    label: 'Research 25',
+    style: { fill: '#DDD6FE', stroke: '#A78BFA' },
+  },
+  {
+    id: 'UI',
+    parentId: 'Design',
+    value: 16,
+    label: 'UI 16',
+    style: { fill: '#DDD6FE', stroke: '#A78BFA' },
+  },
+]);
+
 const combo = makeGraph(
   [
     {
@@ -707,6 +757,19 @@ export const layoutDemoConfigs = {
     shape: 'rect',
     showLabels: true,
     curve: 'horizontal',
+  },
+  pack: {
+    title: 'Work by team',
+    data: pack,
+    createLayout: () =>
+      new PackLayout({
+        width: 400,
+        height: 280,
+        padding: 8,
+        nodeValue: 'node.value',
+      }),
+    useLayoutSize: true,
+    showLabels: true,
   },
   radial: {
     title: 'People around Alex',
