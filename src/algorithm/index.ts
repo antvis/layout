@@ -4,6 +4,10 @@ export {
   isLayoutWithIterations,
   type BaseLayoutOptions,
 } from './base-layout';
+export {
+  CirclePackingLayout,
+  type CirclePackingLayoutOptions,
+} from './circle-packing';
 export { CircularLayout, type CircularLayoutOptions } from './circular';
 export {
   ComboCombinedLayout,

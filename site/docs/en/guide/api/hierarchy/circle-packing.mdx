@@ -1,0 +1,54 @@
+---
+title: Circle Packing
+---
+
+import { Badge } from '@theme';
+import { LayoutDemo } from '../../../../components/LayoutDemo';
+
+# Circle Packing
+
+<Badge text="Non-Iterative" type="tip" />
+
+Arrange a weighted hierarchy as nested circles. Parent circles enclose their children, and each leaf circle's area is proportional to its weight.
+
+<LayoutDemo type="circle-packing" />
+
+## Usage
+
+The diagram draws one circle for each of the seven nodes below, including one root, two groups, and four leaves.
+
+```ts
+import { CirclePackingLayout } from '@antv/layout';
+
+const layout = new CirclePackingLayout({
+  width: 400,
+  height: 280,
+  padding: 8,
+  nodeValue: 'node.value',
+});
+
+await layout.execute({
+  nodes: [
+    { id: 'Workspace' },
+    { id: 'Engineering', parentId: 'Workspace' },
+    { id: 'Design', parentId: 'Workspace' },
+    { id: 'API', parentId: 'Engineering', value: 36 },
+    { id: 'Tests', parentId: 'Engineering', value: 9 },
+    { id: 'Research', parentId: 'Design', value: 25 },
+    { id: 'UI', parentId: 'Design', value: 16 },
+  ],
+});
+
+layout.forEachNode(({ id, x, y, size }) => console.log(id, x, y, size));
+```
+
+Use `parentId` to reference a parent in the same node list. Nodes without a parent are packed at the top level. Each result includes the circle center `x`, `y` and its diameter `size`.
+
+## Main options
+
+| Option      | Description                                                                          | Type                                     | Default |
+| ----------- | ------------------------------------------------------------------------------------ | ---------------------------------------- | ------- |
+| `padding`   | Approximate gap between sibling circles and between a parent circle and its children | `number`                                 | `0`     |
+| `nodeValue` | Leaf weight as a number, an expression such as `'node.value'`, or a callback         | `number \| string \| ((node) => number)` | `1`     |
+
+When all weights are non-positive or invalid, each leaf gets equal weight.

@@ -1,4 +1,5 @@
 import { AntVDagreLayout } from './algorithm/antv-dagre';
+import { CirclePackingLayout } from './algorithm/circle-packing';
 import { CircularLayout } from './algorithm/circular';
 import { ConcentricLayout } from './algorithm/concentric';
 import { D3ForceLayout } from './algorithm/d3-force';
@@ -14,6 +15,7 @@ import { RandomLayout } from './algorithm/random';
 
 export const registry: Record<string, any> = {
   'antv-dagre': AntVDagreLayout,
+  'circle-packing': CirclePackingLayout,
   'd3-force-3d': D3Force3DLayout,
   'd3-force': D3ForceLayout,
   'force-atlas2': ForceAtlas2Layout,

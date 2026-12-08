@@ -1,0 +1,54 @@
+---
+title: Circle Packing 圆形打包布局
+---
+
+import { Badge } from '@theme';
+import { LayoutDemo } from '../../../../components/LayoutDemo';
+
+# Circle Packing 圆形打包布局
+
+<Badge text="Non-Iterative" type="tip" />
+
+将带权重的层级数据排列为嵌套圆。父圆包住子圆，叶子圆的面积与权重成正比。
+
+<LayoutDemo type="circle-packing" />
+
+## 用法
+
+下面的 7 个节点对应上图的 7 个圆，包括 1 个根圆、2 个分组圆和 4 个叶子圆。
+
+```ts
+import { CirclePackingLayout } from '@antv/layout';
+
+const layout = new CirclePackingLayout({
+  width: 400,
+  height: 280,
+  padding: 8,
+  nodeValue: 'node.value',
+});
+
+await layout.execute({
+  nodes: [
+    { id: 'Workspace' },
+    { id: 'Engineering', parentId: 'Workspace' },
+    { id: 'Design', parentId: 'Workspace' },
+    { id: 'API', parentId: 'Engineering', value: 36 },
+    { id: 'Tests', parentId: 'Engineering', value: 9 },
+    { id: 'Research', parentId: 'Design', value: 25 },
+    { id: 'UI', parentId: 'Design', value: 16 },
+  ],
+});
+
+layout.forEachNode(({ id, x, y, size }) => console.log(id, x, y, size));
+```
+
+用 `parentId` 引用同一节点列表中的父节点，省略 `parentId` 的节点作为顶层节点。布局结果中，`x` 和 `y` 是圆心坐标，`size` 是直径。
+
+## 核心配置
+
+| 配置项      | 说明                                                      | 类型                                     | 默认值 |
+| ----------- | --------------------------------------------------------- | ---------------------------------------- | ------ |
+| `padding`   | 同级圆之间以及父圆与子圆之间的近似间距                    | `number`                                 | `0`    |
+| `nodeValue` | 叶子权重，可传数字、`'node.value'` 这样的表达式或回调函数 | `number \| string \| ((node) => number)` | `1`    |
+
+所有权重都非正数或无效时，按叶子等权布局。

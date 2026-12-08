@@ -23,7 +23,7 @@ export interface GraphNode<N extends NodeData = NodeData> {
   y: number;
   z?: number;
 
-  /** Applied for compound layout（dagre、antv-dagre、combo-combined） */
+  /** Applied for compound layout（dagre、antv-dagre、combo-combined、circle-packing） */
   parentId?: ID | null;
   isCombo?: boolean;
 

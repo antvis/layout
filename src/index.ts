@@ -2,6 +2,8 @@ export {
   AntVDagreLayout,
   type AntVDagreLayoutOptions,
   type BaseLayoutOptions,
+  CirclePackingLayout,
+  type CirclePackingLayoutOptions,
   CircularLayout,
   type CircularLayoutOptions,
   ComboCombinedLayout,

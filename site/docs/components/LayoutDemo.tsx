@@ -41,9 +41,26 @@ function getPosition(node: GraphNode, config: LayoutDemoConfig) {
   return [node.x + z * 0.35, node.y - z * 0.2] as const;
 }
 
-function getRadius(node: GraphNode, config: LayoutDemoConfig) {
+function getRadius(
+  node: GraphNode,
+  config: LayoutDemoConfig,
+  viewScale: number,
+) {
   const [width, height] = getNodeSize(node, config);
-  return Math.max(5, Math.min(10, Math.min(width, height) / 2));
+  const radius = Math.min(width, height) / 2;
+  return config.useLayoutSize
+    ? radius
+    : Math.max(5, Math.min(10, radius)) / viewScale;
+}
+
+function getLabelY(
+  node: GraphNode,
+  config: LayoutDemoConfig,
+  viewScale: number,
+) {
+  if (node.isCombo) return -getNodeSize(node, config)[1] / 2 + 18;
+  if (config.shape === 'rect' || config.useLayoutSize) return 0;
+  return getRadius(node, config, viewScale) + 12 / viewScale;
 }
 
 function getLabel(node: GraphNode) {
@@ -154,7 +171,7 @@ function renderNodes(
           } else {
             current
               .append('circle')
-              .attr('r', getRadius(node, config) / viewScale)
+              .attr('r', getRadius(node, config, viewScale))
               .attr('fill', fill)
               .attr('stroke', stroke)
               .attr('stroke-width', 1.2 / viewScale);
@@ -170,15 +187,13 @@ function renderNodes(
                 'x',
                 node.isCombo ? -getNodeSize(node, config)[0] / 2 + 16 : 0,
               )
+              .attr('y', getLabelY(node, config, viewScale))
               .attr(
-                'y',
-                node.isCombo
-                  ? -getNodeSize(node, config)[1] / 2 + 18
-                  : isCircle
-                  ? (getRadius(node, config) + 12) / viewScale
-                  : 0,
+                'fill',
+                isCircle && !config.useLayoutSize
+                  ? 'var(--rp-c-text-2)'
+                  : '#334155',
               )
-              .attr('fill', isCircle ? 'var(--rp-c-text-2)' : '#334155')
               .attr(
                 'font-size',
                 (node.isCombo ? 12 : isCircle ? 9 : 10) / viewScale,
@@ -187,7 +202,7 @@ function renderNodes(
               .attr('pointer-events', 'none')
               .text(getLabel(node));
           }
-          current.append('title').text(getLabel(node));
+          current.append('title').text(getLabel(node) || String(node.id));
         });
         return group;
       },
@@ -201,17 +216,11 @@ function renderNodes(
   });
   groups
     .select('circle')
-    .attr('r', (node: GraphNode) => getRadius(node, config) / viewScale)
+    .attr('r', (node: GraphNode) => getRadius(node, config, viewScale))
     .attr('stroke-width', 1.2 / viewScale);
   groups
     .select('text')
-    .attr('y', (node: GraphNode) =>
-      node.isCombo
-        ? -getNodeSize(node, config)[1] / 2 + 18
-        : config.shape === 'rect'
-        ? 0
-        : (getRadius(node, config) + 12) / viewScale,
-    )
+    .attr('y', (node: GraphNode) => getLabelY(node, config, viewScale))
     .attr(
       'font-size',
       (node: GraphNode) =>
