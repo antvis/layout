@@ -298,4 +298,45 @@ describe('order/buildLayerGraph', function () {
     expect(lg.getParent('a')?.id).toEqual('sg');
     expect(lg.getParent('b')?.id).toEqual('sg');
   });
+
+  it('sets the border nodes of the layer on subgraph nodes', function () {
+    g.addTree({
+      id: 'sg',
+      data: {
+        minRank: 0,
+        maxRank: 1,
+        borderLeft: ['bl0', 'bl1'],
+        borderRight: ['br0', 'br1'],
+      },
+      children: [
+        { id: 'a', data: { rank: 0 } },
+        { id: 'b', data: { rank: 1 } },
+      ],
+    });
+
+    let lg = buildLayerGraph(g, 1, 'in');
+    expect(lg.getNode('sg').data.borderLeft).toEqual('bl1');
+    expect(lg.getNode('sg').data.borderRight).toEqual('br1');
+  });
+
+  it('does not modify the border nodes of the original graph', function () {
+    g.addTree({
+      id: 'sg',
+      data: {
+        minRank: 0,
+        maxRank: 1,
+        borderLeft: ['bl0', 'bl1'],
+        borderRight: ['br0', 'br1'],
+      },
+      children: [
+        { id: 'a', data: { rank: 0 } },
+        { id: 'b', data: { rank: 1 } },
+      ],
+    });
+
+    buildLayerGraph(g, 0, 'in');
+    buildLayerGraph(g, 1, 'in');
+    expect(g.getNode('sg').data.borderLeft).toEqual(['bl0', 'bl1']);
+    expect(g.getNode('sg').data.borderRight).toEqual(['br0', 'br1']);
+  });
 });
