@@ -14,10 +14,9 @@ import { DagreGraph } from '../graph';
  */
 export const initOrder = (g: DagreGraph) => {
   const visited: Record<string, boolean> = {};
-  // const simpleNodes = g.getAllNodes().filter((v) => {
-  //   return !g.getChildren(v.id)?.length;
-  // });
-  const simpleNodes = g.getAllNodes();
+  const simpleNodes = g.getAllNodes().filter((v) => {
+    return !g.getChildren(v.id)?.length;
+  });
   const nodeRanks = simpleNodes.map((v) => v.data.rank! ?? -Infinity);
 
   const maxRank = Math.max(...nodeRanks);
@@ -45,15 +44,16 @@ export const initOrder = (g: DagreGraph) => {
     visited[n.id] = true;
   });
 
-  orderedVs?.forEach((n) =>
-    g.dfsTree(n.id, (node) => {
-      if (visited.hasOwnProperty(node.id)) return true;
-      visited[node.id] = true;
-      if (!isNaN(node.data.rank!)) {
-        layers[node.data.rank!].push(node.id);
-      }
-    }),
-  );
+  const dfs = (id: ID) => {
+    if (visited.hasOwnProperty(id)) return;
+    visited[id] = true;
+    const node = g.getNode(id);
+    if (!isNaN(node.data.rank!)) {
+      layers[node.data.rank!].push(id);
+    }
+    g.getSuccessors(id).forEach((successor) => dfs(successor.id));
+  };
+  orderedVs?.forEach((n) => dfs(n.id));
 
   return layers;
 };
