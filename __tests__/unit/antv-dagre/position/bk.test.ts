@@ -324,6 +324,57 @@ describe('position/bk', function () {
       });
     });
 
+    it('counts an adjacency with parallel edges once when finding medians', function () {
+      g.addNodes([
+        {
+          id: 'a',
+          data: { rank: 0, order: 0 },
+        },
+        {
+          id: 'b',
+          data: { rank: 0, order: 1 },
+        },
+        {
+          id: 'c',
+          data: { rank: 1, order: 0 },
+        },
+      ]);
+      g.addEdges([
+        {
+          id: 'e1',
+          source: 'a',
+          target: 'c',
+          data: {},
+        },
+        {
+          id: 'e2',
+          source: 'b',
+          target: 'c',
+          data: {},
+        },
+        {
+          id: 'e3',
+          source: 'b',
+          target: 'c',
+          data: {},
+        },
+      ]);
+
+      let layering = buildLayerMatrix(g);
+      let conflicts = {};
+
+      let result = verticalAlignment(
+        g,
+        layering,
+        conflicts,
+        g.getPredecessors.bind(g),
+      );
+      expect(result).toEqual({
+        root: { a: 'a', b: 'b', c: 'a' },
+        align: { a: 'c', b: 'b', c: 'a' },
+      });
+    });
+
     it('aligns correctly even regardless of node name / insertion order', function () {
       // This test ensures that we're actually properly sorting nodes by
       // position when searching for candidates. Many of these tests previously
