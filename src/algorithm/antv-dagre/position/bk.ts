@@ -182,7 +182,7 @@ export const hasConflict = (conflicts: Conflicts, v: ID, w: ID) => {
     vv = ww;
     ww = tmp;
   }
-  return !!conflicts[vv];
+  return !!conflicts[vv]?.[ww];
 };
 
 /*
