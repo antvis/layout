@@ -296,12 +296,17 @@ export class DagreGraph<
     const outEdgeIds = this.outEdges.get(nodeId);
     if (!outEdgeIds || outEdgeIds.size === 0) return [];
 
+    // Parallel edges share the same target; return each successor once.
     const successors: GraphNode<N>[] = [];
+    const seen = new Set<ID>();
     outEdgeIds.forEach((edgeId) => {
       const edge = this.edges.get(edgeId);
-      if (edge) {
+      if (edge && !seen.has(edge.target)) {
         const targetNode = this.nodes.get(edge.target);
-        if (targetNode) successors.push(targetNode);
+        if (targetNode) {
+          seen.add(edge.target);
+          successors.push(targetNode);
+        }
       }
     });
 
@@ -317,12 +322,17 @@ export class DagreGraph<
     const inEdgeIds = this.inEdges.get(nodeId);
     if (!inEdgeIds || inEdgeIds.size === 0) return [];
 
+    // Parallel edges share the same source; return each predecessor once.
     const predecessors: GraphNode<N>[] = [];
+    const seen = new Set<ID>();
     inEdgeIds.forEach((edgeId) => {
       const edge = this.edges.get(edgeId);
-      if (edge) {
+      if (edge && !seen.has(edge.source)) {
         const sourceNode = this.nodes.get(edge.source);
-        if (sourceNode) predecessors.push(sourceNode);
+        if (sourceNode) {
+          seen.add(edge.source);
+          predecessors.push(sourceNode);
+        }
       }
     });
 

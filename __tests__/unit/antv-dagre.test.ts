@@ -105,6 +105,41 @@ const data = {
 };
 
 describe('DagreLayout', () => {
+  it('does not let parallel edges shift the median alignment', async () => {
+    const layoutWith = async (edges: [string, string][]) => {
+      const dagre = new AntVDagreLayout({
+        nodeSize: 20,
+        edgeLabelSpace: false,
+      });
+      await dagre.execute({
+        nodes: [{ id: 'a' }, { id: 'c' }, { id: 'b' }],
+        edges: edges.map(([source, target], i) => ({
+          id: `e${i}`,
+          source,
+          target,
+        })),
+      });
+      return calculatePositions(dagre).nodes.map(({ id, x, y }) => ({
+        id,
+        x,
+        y,
+      }));
+    };
+
+    expect(
+      await layoutWith([
+        ['a', 'b'],
+        ['a', 'b'],
+        ['c', 'b'],
+      ]),
+    ).toEqual(
+      await layoutWith([
+        ['a', 'b'],
+        ['c', 'b'],
+      ]),
+    );
+  });
+
   it('should layout correctly with UR alignment.', async () => {
     //             +---+
     //             |-| |
