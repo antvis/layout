@@ -621,7 +621,7 @@ describe('layout d3-force', () => {
         onTick,
       });
 
-      await settle(layout.execute(smallData()));
+      expect(await settle(layout.execute(smallData()))).toBe('resolved');
       expect(onTick).toHaveBeenCalled();
     });
 
@@ -635,6 +635,31 @@ describe('layout d3-force', () => {
 
       await settle(layout.execute(smallData()));
       expect(onEnd).toHaveBeenCalled();
+    });
+
+    it('should keep the listeners of the layout now using a shared simulation', async () => {
+      const previous = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+      });
+      await settle(previous.execute(smallData()));
+
+      const onTick = vi.fn();
+      const current = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+        onTick,
+      });
+      await settle(current.execute(smallData()));
+      previous.destroy();
+      onTick.mockClear();
+
+      const ended = new Promise<void>((resolve) => {
+        simulation.on('end.test', () => resolve());
+      });
+      current.reheat();
+      expect(await settle(ended)).toBe('resolved');
+      expect(onTick).toHaveBeenCalled();
     });
 
     it('should remove its listeners from an external simulation when destroyed', async () => {

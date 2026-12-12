@@ -64,6 +64,9 @@ export class D3ForceLayout<
   private d3Nodes: N[] = [];
   private d3Edges: E[] = [];
 
+  private tickListener?: () => void;
+  private endListener?: () => void;
+
   protected config = {
     simulationAttrs: [
       'alpha',
@@ -103,9 +106,12 @@ export class D3ForceLayout<
 
   public destroy(): void {
     this.stop();
-    this.simulation
-      ?.on(`tick.${LISTENER_NAME}`, null)
-      .on(`end.${LISTENER_NAME}`, null);
+    const simulation = this.simulation;
+    // Another layout may have taken over a shared simulation since; keep its listeners.
+    if (simulation?.on(`tick.${LISTENER_NAME}`) === this.tickListener)
+      simulation.on(`tick.${LISTENER_NAME}`, null);
+    if (simulation?.on(`end.${LISTENER_NAME}`) === this.endListener)
+      simulation.on(`end.${LISTENER_NAME}`, null);
     super.destroy();
   }
 
@@ -218,14 +224,20 @@ export class D3ForceLayout<
     simulation.force<ForceLink<N, E>>('link')?.links(this.d3Edges);
 
     return new Promise<void>((resolve) => {
-      simulation.on(`end.${LISTENER_NAME}`, () => {
+      this.endListener = () => {
         this.syncPositionsFromD3();
         resolve();
-      });
+      };
+      simulation.on(`end.${LISTENER_NAME}`, this.endListener);
       // A reused simulation (one passed in `forceSimulation`, or the one from a
       // previous execute) may have cooled down and stopped, and would never
-      // emit `end` again.
-      if (simulation.alpha() < simulation.alphaMin()) simulation.alpha(1);
+      // emit `end` again. An explicit `alpha` option is kept as is.
+      if (
+        options.alpha === undefined &&
+        simulation.alpha() < simulation.alphaMin()
+      ) {
+        simulation.alpha(1);
+      }
       simulation.restart();
     });
   }
@@ -271,10 +283,11 @@ export class D3ForceLayout<
       (this.options.forceSimulation as unknown as Simulation<N, E>) ||
       this.initSimulation();
 
-    this.simulation = simulation.on(`tick.${LISTENER_NAME}`, () => {
+    this.tickListener = () => {
       this.syncPositionsFromD3();
       options.onTick?.(this);
-    });
+    };
+    this.simulation = simulation.on(`tick.${LISTENER_NAME}`, this.tickListener);
 
     apply(
       simulation,
