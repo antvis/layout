@@ -105,7 +105,7 @@ const data = {
 };
 
 describe('DagreLayout', () => {
-  it('ignores parallel edges when positioning nodes', async () => {
+  it('does not let parallel edges shift the median alignment', async () => {
     const layoutWith = async (edges: [string, string][]) => {
       const dagre = new AntVDagreLayout({
         nodeSize: 20,
