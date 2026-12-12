@@ -59,6 +59,17 @@ describe('order/initOrder', function () {
     expect(layering[1]).toEqual(['e', 'b', 'c']);
   });
 
+  it('visits deeper successors before later siblings (pre-order DFS)', function () {
+    // A breadth-first traversal would place `c` before `d`.
+    addNodes({ a: 0, b: 1, c: 2, d: 2 });
+    addEdge('a', 'b');
+    addEdge('b', 'd');
+    addEdge('a', 'c');
+
+    let layering = initOrder(g);
+    expect(layering[2]).toEqual(['d', 'c']);
+  });
+
   it('does not let subgraph nodes affect the order of the other nodes', function () {
     // Subgraph nodes have no rank; including them in the rank sort makes the
     // comparator return NaN and leaves `p` (rank 1) before `q` (rank 0).
