@@ -319,6 +319,26 @@ describe('order/buildLayerGraph', function () {
     expect(lg.getNode('sg').data.borderRight).toEqual('br1');
   });
 
+  it('indexes the border nodes relative to minRank', function () {
+    g.addTree({
+      id: 'sg',
+      data: {
+        minRank: 1,
+        maxRank: 2,
+        borderLeft: ['bl1', 'bl2'],
+        borderRight: ['br1', 'br2'],
+      },
+      children: [
+        { id: 'a', data: { rank: 1 } },
+        { id: 'b', data: { rank: 2 } },
+      ],
+    });
+
+    let lg = buildLayerGraph(g, 2, 'in');
+    expect(lg.getNode('sg').data.borderLeft).toEqual('bl2');
+    expect(lg.getNode('sg').data.borderRight).toEqual('br2');
+  });
+
   it('does not modify the border nodes of the original graph', function () {
     g.addTree({
       id: 'sg',
