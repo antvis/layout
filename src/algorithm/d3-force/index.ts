@@ -24,6 +24,12 @@ import type {
 
 export type { D3ForceLayoutOptions };
 
+/**
+ * Listeners are registered under this name, so that they neither replace nor
+ * are replaced by the listeners of a simulation passed in `forceSimulation`.
+ */
+const LISTENER_NAME = 'd3-force-layout';
+
 const DEFAULTS_LAYOUT_OPTIONS: Partial<D3ForceLayoutOptions> = {
   edgeId: 'edge.id',
 
@@ -97,6 +103,9 @@ export class D3ForceLayout<
 
   public destroy(): void {
     this.stop();
+    this.simulation
+      ?.on(`tick.${LISTENER_NAME}`, null)
+      .on(`end.${LISTENER_NAME}`, null);
     super.destroy();
   }
 
@@ -209,10 +218,15 @@ export class D3ForceLayout<
     simulation.force<ForceLink<N, E>>('link')?.links(this.d3Edges);
 
     return new Promise<void>((resolve) => {
-      simulation.on('end', () => {
+      simulation.on(`end.${LISTENER_NAME}`, () => {
         this.syncPositionsFromD3();
         resolve();
       });
+      // A reused simulation (one passed in `forceSimulation`, or the one from a
+      // previous execute) may have cooled down and stopped, and would never
+      // emit `end` again.
+      if (simulation.alpha() < simulation.alphaMin()) simulation.alpha(1);
+      simulation.restart();
     });
   }
 
@@ -257,12 +271,10 @@ export class D3ForceLayout<
       (this.options.forceSimulation as unknown as Simulation<N, E>) ||
       this.initSimulation();
 
-    if (!this.simulation) {
-      this.simulation = simulation.on('tick', () => {
-        this.syncPositionsFromD3();
-        options.onTick?.(this);
-      });
-    }
+    this.simulation = simulation.on(`tick.${LISTENER_NAME}`, () => {
+      this.syncPositionsFromD3();
+      options.onTick?.(this);
+    });
 
     apply(
       simulation,

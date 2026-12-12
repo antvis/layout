@@ -567,4 +567,90 @@ describe('layout d3-force', () => {
       vi.useRealTimers();
     }
   });
+
+  describe('reused simulation', () => {
+    const smallData = () => ({
+      nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      edges: [
+        { id: 'e1', source: 'a', target: 'b' },
+        { id: 'e2', source: 'b', target: 'c' },
+      ],
+    });
+
+    // Resolves with 'timeout' instead of hanging until the test times out.
+    const settle = (promise: Promise<void>, ms = 3000) =>
+      Promise.race([
+        promise.then(() => 'resolved'),
+        new Promise((resolve) => setTimeout(() => resolve('timeout'), ms)),
+      ]);
+
+    let simulation: any;
+
+    beforeEach(() => {
+      const { forceSimulation } = require('d3-force');
+      simulation = forceSimulation();
+    });
+
+    afterEach(() => {
+      simulation.stop();
+    });
+
+    it('should resolve when executed again on the same instance', async () => {
+      const layout = new D3ForceLayout({ alphaDecay: 0.2 });
+      await layout.execute(smallData());
+
+      expect(await settle(layout.execute(smallData()))).toBe('resolved');
+      layout.destroy();
+    });
+
+    it('should run a stopped external simulation', async () => {
+      simulation.stop();
+      const layout = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+      });
+
+      expect(await settle(layout.execute(smallData()))).toBe('resolved');
+    });
+
+    it('should call onTick with an external simulation', async () => {
+      const onTick = vi.fn();
+      const layout = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+        onTick,
+      });
+
+      await settle(layout.execute(smallData()));
+      expect(onTick).toHaveBeenCalled();
+    });
+
+    it('should keep the end listeners of an external simulation', async () => {
+      const onEnd = vi.fn();
+      simulation.on('end', onEnd);
+      const layout = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+      });
+
+      await settle(layout.execute(smallData()));
+      expect(onEnd).toHaveBeenCalled();
+    });
+
+    it('should remove its listeners from an external simulation when destroyed', async () => {
+      const layout = new D3ForceLayout({
+        forceSimulation: simulation,
+        alphaDecay: 0.2,
+      });
+      await settle(layout.execute(smallData()));
+      layout.destroy();
+
+      // The caller keeps using the simulation after the layout is destroyed.
+      const ended = new Promise<void>((resolve) => {
+        simulation.on('end.test', () => resolve());
+      });
+      simulation.alpha(1).restart();
+      expect(await settle(ended)).toBe('resolved');
+    });
+  });
 });
