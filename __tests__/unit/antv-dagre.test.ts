@@ -233,4 +233,30 @@ describe('DagreLayout', () => {
     expect(positions.nodes[7].x).toBe(160);
     expect(positions.nodes[7].y).toBe(750);
   });
+
+  it('keeps nodes outside a combo out of the combo bounds with sortByCombo', async () => {
+    const dagre = new AntVDagreLayout({ nodeSize: 20, sortByCombo: true });
+    await dagre.execute({
+      nodes: [
+        { id: 's' },
+        { id: 'a', parentId: 'G' },
+        { id: 'b', parentId: 'G' },
+        { id: 'c', parentId: 'G' },
+        { id: 'G' },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'b' },
+        { id: 'e2', source: 'a', target: 'c' },
+      ],
+    });
+    const { nodes } = calculatePositions(dagre);
+    const s = nodes.find((node) => node.id === 's')!;
+    const combo = nodes.find((node) => node.id === 'G')!;
+    const [width, height] = combo.size as number[];
+
+    const overlaps =
+      Math.abs(s.x - combo.x) < width / 2 + 10 &&
+      Math.abs(s.y - combo.y) < height / 2 + 10;
+    expect(overlaps).toBe(false);
+  });
 });
