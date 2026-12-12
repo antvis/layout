@@ -73,6 +73,20 @@ describe('order/initOrder', function () {
     expect(layering[1]).toEqual(['r', 'p']);
   });
 
+  it('handles long chains without exceeding the call stack', function () {
+    const n = 20000;
+    for (let i = 0; i < n; i++) {
+      g.addNode({ id: `n${i}`, data: { rank: i } });
+    }
+    for (let i = 1; i < n; i++) {
+      addEdge(`n${i - 1}`, `n${i}`);
+    }
+
+    let layering = initOrder(g);
+    expect(layering).toHaveLength(n);
+    expect(layering[n - 1]).toEqual([`n${n - 1}`]);
+  });
+
   it('does not assign an order to subgraph nodes', function () {
     g.addTree({
       id: 'sg1',
