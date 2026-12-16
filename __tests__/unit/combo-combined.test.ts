@@ -37,6 +37,33 @@ describe('layout combo-combined', () => {
     });
   });
 
+  it('positions children when isCombo is supplied without a node mapper', async () => {
+    const layout = new ComboCombinedLayout({
+      width: 600,
+      height: 600,
+      layout: { type: 'grid' },
+    });
+    await layout.execute({
+      nodes: [
+        { id: 'plan', isCombo: true },
+        { id: 'a', parentId: 'plan' },
+        { id: 'b', parentId: 'plan' },
+      ],
+    });
+
+    const { nodes } = calculatePositions(layout);
+    const children = nodes.filter((node) => node.parentId === 'plan');
+    expect(children).toHaveLength(2);
+    children.forEach((child) => {
+      expect(Number.isFinite(child.x)).toBe(true);
+      expect(Number.isFinite(child.y)).toBe(true);
+    });
+    expect([children[0].x, children[0].y]).not.toEqual([
+      children[1].x,
+      children[1].y,
+    ]);
+  });
+
   it('keeps nodes distributed around their combo centers', async () => {
     const data = {
       nodes: [
