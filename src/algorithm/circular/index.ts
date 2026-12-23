@@ -80,11 +80,11 @@ export class CircularLayout extends BaseLayout<CircularLayoutOptions> {
         perimeter += Math.max(...sizeFn(node._original));
       }
       radius = perimeter / (2 * Math.PI);
-    } else if (!radius && !startRadius && !endRadius) {
+    } else if (!radius && startRadius == null && endRadius == null) {
       radius = Math.min(height, width) / 2;
-    } else if (!startRadius && endRadius) {
+    } else if (startRadius == null) {
       startRadius = endRadius;
-    } else if (startRadius && !endRadius) {
+    } else if (endRadius == null) {
       endRadius = startRadius;
     }
 
@@ -98,10 +98,9 @@ export class CircularLayout extends BaseLayout<CircularLayoutOptions> {
       const node = nodes[i];
       // Calculate radius for this node
       let r = radius;
-      if (!r && startRadius !== null && endRadius !== null) {
-        r = startRadius! + (i * (endRadius! - startRadius!)) / (n - 1);
-      }
-      if (!r) {
+      if (!r && startRadius != null && endRadius != null) {
+        r = startRadius + (i * (endRadius - startRadius)) / (n - 1);
+      } else if (!r) {
         r = 10 + (i * 100) / (n - 1);
       }
 

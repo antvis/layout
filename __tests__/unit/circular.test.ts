@@ -83,6 +83,30 @@ describe('layout circular', () => {
     );
   });
 
+  it.each([
+    [0, 100],
+    [100, 0],
+  ])(
+    'should interpolate from radius %i to %i',
+    async (startRadius, endRadius) => {
+      const layout = new CircularLayout({
+        center: [20, 30],
+        startRadius,
+        endRadius,
+      });
+      await layout.execute({
+        nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+        edges: [],
+      });
+
+      const { nodes } = calculatePositions(layout);
+      [startRadius, 50, endRadius].forEach((expected, i) => {
+        const { x, y } = nodes[i];
+        expect(Math.hypot(x - 20, y - 30)).toBeCloseTo(expected);
+      });
+    },
+  );
+
   it('should render counterclockwise with radius range', async () => {
     await circular.execute(data, {
       clockwise: false,
