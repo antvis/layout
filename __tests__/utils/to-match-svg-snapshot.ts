@@ -144,7 +144,8 @@ export async function toMatchSVGSnapshot(
           pass: true,
         };
       }
-      if (actual === expected) {
+      // SVGO and Git can use different line endings on Windows.
+      if (actual.replace(/\r\n/g, '\n') === expected.replace(/\r\n/g, '\n')) {
         if (existsSync(actualPath)) unlinkSync(actualPath);
         return {
           message: () => `match ${namePath}`,
