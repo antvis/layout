@@ -220,6 +220,13 @@ describe('position/bk', function () {
       expect(hasConflict(conflicts, 'a', 'b')).toBe(true);
       expect(hasConflict(conflicts, 'a', 'c')).toBe(true);
     });
+
+    it('does not report a conflict for a pair that was not added', function () {
+      let conflicts = {};
+      addConflict(conflicts, 'a', 'b');
+      expect(hasConflict(conflicts, 'a', 'c')).toBe(false);
+      expect(hasConflict(conflicts, 'c', 'a')).toBe(false);
+    });
   });
 
   describe('verticalAlignment', function () {
@@ -276,6 +283,40 @@ describe('position/bk', function () {
       expect(result).toEqual({
         root: { a: 'a', b: 'a' },
         align: { a: 'b', b: 'a' },
+      });
+    });
+
+    it('aligns with a neighbor that only conflicts with other nodes', function () {
+      g.addNodes([
+        {
+          id: 'a',
+          data: { rank: 0, order: 0 },
+        },
+        {
+          id: 'c',
+          data: { rank: 1, order: 0 },
+        },
+      ]);
+      g.addEdge({
+        id: 'e1',
+        source: 'a',
+        target: 'c',
+        data: {},
+      });
+
+      let layering = buildLayerMatrix(g);
+      let conflicts = {};
+      addConflict(conflicts, 'a', 'z');
+
+      let result = verticalAlignment(
+        g,
+        layering,
+        conflicts,
+        g.getPredecessors.bind(g),
+      );
+      expect(result).toEqual({
+        root: { a: 'a', c: 'a' },
+        align: { a: 'c', c: 'a' },
       });
     });
 
