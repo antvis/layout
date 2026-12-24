@@ -98,6 +98,42 @@ describe('layout concentric', () => {
     await expect(canvas).toMatchSnapshot(__filename, 'sweep-startAngle');
   });
 
+  it.each([
+    { clockwise: true, sweep: undefined, distance: 80 },
+    { clockwise: false, sweep: undefined, distance: 80 },
+    { clockwise: true, sweep: Math.PI, distance: 90 },
+    { clockwise: true, sweep: (3 * Math.PI) / 2, distance: 80 },
+    { clockwise: false, sweep: (7 * Math.PI) / 4, distance: 80 },
+    { clockwise: true, sweep: 2 * Math.PI, distance: 0 },
+  ])(
+    'respects endpoint sizes for sweep=$sweep, clockwise=$clockwise',
+    async ({ clockwise, sweep, distance }) => {
+      const nodes = ['a', 'b', 'c', 'd'].map((id, i) => ({
+        id,
+        data: { order: 4 - i },
+      }));
+      await concentricLayout.execute(
+        { nodes, edges: [] },
+        {
+          sortBy: (node) => node.data.order,
+          maxLevelDiff: 5,
+          clockwise,
+          sweep,
+          preventOverlap: true,
+          nodeSpacing: 0,
+          nodeSize: (node) => (node.id === 'a' || node.id === 'd' ? 80 : 10),
+        },
+      );
+
+      const positions = calculatePositions(concentricLayout).nodes;
+      const first = positions.find((node) => node.id === 'a')!;
+      const last = positions.find((node) => node.id === 'd')!;
+      expect(Math.hypot(first.x! - last.x!, first.y! - last.y!)).toBeCloseTo(
+        distance,
+      );
+    },
+  );
+
   it('should render with preventOverlap enabled', async () => {
     await concentricLayout.execute(data, {
       preventOverlap: true,
