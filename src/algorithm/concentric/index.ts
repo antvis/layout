@@ -147,12 +147,7 @@ export class ConcentricLayout extends BaseLayout<ConcentricLayoutOptions> {
 
         if (level.nodes.length > 1) {
           const nodeSizes = level.nodeSizes || [];
-          // The default sweep leaves one regular step from the last node back
-          // to the first. A custom arc need not have that closing edge.
-          let requiredDist =
-            propsSweep === undefined
-              ? (nodeSizes[0] + nodeSizes[nodeSizes.length - 1]) / 2
-              : 0;
+          let requiredDist = 0;
           for (let j = 0; j < nodeSizes.length - 1; j++) {
             requiredDist = Math.max(
               requiredDist,
@@ -165,7 +160,17 @@ export class ConcentricLayout extends BaseLayout<ConcentricLayoutOptions> {
           const denom = Math.sqrt(dcos * dcos + dsin * dsin);
           const rMin = denom > 0 ? requiredDist / denom : 0;
 
-          r = Math.max(rMin, r);
+          // The end pair spans one step by default, but a custom arc has
+          // its own closing chord. No radius separates coincident endpoints.
+          const closingChord =
+            propsSweep === undefined
+              ? denom
+              : 2 * Math.abs(Math.sin((propsSweep % (2 * Math.PI)) / 2));
+          const endDistance =
+            (nodeSizes[0] + nodeSizes[nodeSizes.length - 1]) / 2;
+          const endRadius = closingChord > 0 ? endDistance / closingChord : 0;
+
+          r = Math.max(rMin, endRadius, r);
         }
 
         level.r = r;

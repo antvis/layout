@@ -102,14 +102,21 @@ describe('layout concentric', () => {
     { clockwise: true, sweep: undefined, distance: 80 },
     { clockwise: false, sweep: undefined, distance: 80 },
     { clockwise: true, sweep: Math.PI, distance: 90 },
+    { clockwise: true, sweep: (3 * Math.PI) / 2, distance: 80 },
+    { clockwise: false, sweep: (7 * Math.PI) / 4, distance: 80 },
+    { clockwise: true, sweep: 2 * Math.PI, distance: 0 },
   ])(
     'respects endpoint sizes for sweep=$sweep, clockwise=$clockwise',
     async ({ clockwise, sweep, distance }) => {
-      const nodes = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+      const nodes = ['a', 'b', 'c', 'd'].map((id, i) => ({
+        id,
+        data: { order: 4 - i },
+      }));
       await concentricLayout.execute(
         { nodes, edges: [] },
         {
-          sortBy: () => 1,
+          sortBy: (node) => node.data.order,
+          maxLevelDiff: 5,
           clockwise,
           sweep,
           preventOverlap: true,

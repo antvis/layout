@@ -26,6 +26,10 @@ export interface ConcentricLayoutOptions extends BaseLayoutOptions {
    * <zh/> 若为 undefined ，则将会被设置为 2 * Math.PI * (1 - 1 / |level.nodes|) ，其中 level.nodes 为该算法计算出的每一层的节点，|level.nodes| 代表该层节点数量
    *
    * <en/> If undefined, it will be set to 2 * Math.PI * (1 - 1 / |level.nodes|), where level.nodes is the number of nodes in each layer calculated by this algorithm, and |level.nodes| represents the number of nodes in this layer
+   *
+   * <zh/> 显式指定 2π 时，首尾节点角度相同。若要均匀排满一圈，请省略 sweep。
+   *
+   * <en/> An explicit 2π places the first and last nodes at the same angle. Omit sweep for an evenly spaced ring.
    * @defaultValue undefined
    */
   sweep?: number;
