@@ -147,7 +147,12 @@ export class ConcentricLayout extends BaseLayout<ConcentricLayoutOptions> {
 
         if (level.nodes.length > 1) {
           const nodeSizes = level.nodeSizes || [];
-          let requiredDist = 0;
+          // The default sweep leaves one regular step from the last node back
+          // to the first. A custom arc need not have that closing edge.
+          let requiredDist =
+            propsSweep === undefined
+              ? (nodeSizes[0] + nodeSizes[nodeSizes.length - 1]) / 2
+              : 0;
           for (let j = 0; j < nodeSizes.length - 1; j++) {
             requiredDist = Math.max(
               requiredDist,
