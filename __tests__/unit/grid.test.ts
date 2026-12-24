@@ -232,6 +232,29 @@ describe('layout grid', () => {
     await expect(canvas).toMatchSnapshot(__filename, 'minimal-data');
   });
 
+  it('reserves fixed cells before placing partial and automatic nodes', async () => {
+    const position = vi.fn((node: NodeData) => {
+      if (node.id === 'b') return { row: 0 };
+      if (node.id === 'c') return { col: 0 };
+      if (node.id === 'd') return { row: 0, col: 0 };
+      return {};
+    });
+    await gridLayout.execute(
+      { nodes: ['a', 'b', 'c', 'd'].map((id) => ({ id })), edges: [] },
+      { rows: 2, cols: 2, width: 200, height: 200, sortBy: 'id', position },
+    );
+    expect(position).toHaveBeenCalledTimes(4);
+    const positions = calculatePositions(gridLayout);
+    expect(
+      Object.fromEntries(positions.nodes.map(({ id, x, y }) => [id, [x, y]])),
+    ).toEqual({
+      a: [150, 150],
+      b: [150, 50],
+      c: [50, 150],
+      d: [50, 50],
+    });
+  });
+
   it('should render with position function', async () => {
     const nodesWithPosition = data.nodes.map((node: any, i: number) => ({
       id: node.id,
@@ -517,10 +540,13 @@ describe('layout grid', () => {
     // Verify manual positions
     expect(nodeA!.x).toBeLessThan(nodeC!.x); // A is at col 0, C is at col 1
 
-    // Auto-positioned nodes should not overlap with manually positioned ones
-    expect(nodeB!.x).not.toBe(nodeA!.x);
-    expect(nodeD!.x).not.toBe(nodeA!.x);
-    expect(nodeD!.x).not.toBe(nodeC!.x);
+    // The first free cell is (0, 2). The next two wrap to the second row.
+    expect(nodeB!.y).toBe(nodeA!.y);
+    expect(nodeB!.x).toBeGreaterThan(nodeC!.x);
+    expect(nodeD!.y).toBeGreaterThan(nodeA!.y);
+    expect(nodeD!.x).toBe(nodeA!.x);
+    expect(nodeE!.y).toBe(nodeD!.y);
+    expect(nodeE!.x).toBe(nodeC!.x);
 
     await renderLayout(gridLayout);
     await expect(canvas).toMatchSnapshot(__filename, 'skip-used-cells');
