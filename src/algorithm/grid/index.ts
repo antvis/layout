@@ -173,43 +173,34 @@ export class GridLayout extends BaseLayout<GridLayoutOptions> {
     // to keep track of current cell position
     const rc = { row: 0, col: 0 };
 
-    // get a cache of all the manual positions
-    const id2manPos: IdMapRowAndCol = {};
-
+    // Reserve explicit cells before partial and automatic positions can use them.
+    const id2manPos: IdMapRowAndCol = Object.create(null);
+    const partial: RowAndCol[] = [];
     this.model.forEachNode((node) => {
-      const nodeData = node._original;
-
-      let rcPos;
-      if (position) {
-        rcPos = position(nodeData);
+      const rcPos = position?.(node._original);
+      if (!rcPos || (rcPos.row === undefined && rcPos.col === undefined)) {
+        return;
       }
 
-      if (rcPos && (rcPos.row !== undefined || rcPos.col !== undefined)) {
-        // must have at least row or col def'd
-        const pos = {
-          row: rcPos.row,
-          col: rcPos.col,
-        } as RowAndCol;
-
-        if (pos.col === undefined) {
-          // find unused col
-          pos.col = 0;
-
-          while (used(cellUsed, pos)) {
-            pos.col++;
-          }
-        } else if (pos.row === undefined) {
-          // find unused row
-          pos.row = 0;
-
-          while (used(cellUsed, pos)) {
-            pos.row++;
-          }
-        }
-
-        id2manPos[node.id] = pos as RowAndCol;
+      const pos = { row: rcPos.row, col: rcPos.col } as RowAndCol;
+      id2manPos[node.id] = pos;
+      if (pos.row === undefined || pos.col === undefined) {
+        partial.push(pos);
+      } else {
         use(cellUsed, pos);
       }
+    });
+
+    for (const pos of partial) {
+      const axis = pos.col === undefined ? 'col' : 'row';
+      pos[axis] = 0;
+      while (used(cellUsed, pos)) {
+        pos[axis]++;
+      }
+      use(cellUsed, pos);
+    }
+
+    this.model.forEachNode((node) => {
       getPos(node, begin, cellWidth, cellHeight, id2manPos, rcs, rc, cellUsed);
     });
   }
