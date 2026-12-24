@@ -1,3 +1,4 @@
+import { isNil } from '@antv/util';
 import { normalizeViewport, orderByDegree, orderByTopology } from '../../util';
 import { applySingleNodeLayout } from '../../util/common';
 import { formatNodeSizeFn } from '../../util/format';
@@ -80,11 +81,11 @@ export class CircularLayout extends BaseLayout<CircularLayoutOptions> {
         perimeter += Math.max(...sizeFn(node._original));
       }
       radius = perimeter / (2 * Math.PI);
-    } else if (!radius && startRadius == null && endRadius == null) {
+    } else if (!radius && isNil(startRadius) && isNil(endRadius)) {
       radius = Math.min(height, width) / 2;
-    } else if (startRadius == null) {
+    } else if (isNil(startRadius)) {
       startRadius = endRadius;
-    } else if (endRadius == null) {
+    } else if (isNil(endRadius)) {
       endRadius = startRadius;
     }
 
@@ -98,7 +99,7 @@ export class CircularLayout extends BaseLayout<CircularLayoutOptions> {
       const node = nodes[i];
       // Calculate radius for this node
       let r = radius;
-      if (!r && startRadius != null && endRadius != null) {
+      if (!r && !isNil(startRadius) && !isNil(endRadius)) {
         r = startRadius + (i * (endRadius - startRadius)) / (n - 1);
       } else if (!r) {
         r = 10 + (i * 100) / (n - 1);
