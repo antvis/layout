@@ -258,6 +258,21 @@ describe('layout radial', () => {
     );
   });
 
+  it('should place a zero-based graph around node 0', async () => {
+    await radial.execute({
+      nodes: [{ id: 0 }, { id: 1 }, { id: 2 }],
+      edges: [
+        { source: 0, target: 1 },
+        { source: 1, target: 2 },
+      ],
+    });
+
+    const { nodes } = calculatePositions(radial);
+    expect(nodes[0]).toMatchObject({ id: 0, x: 250, y: 250 });
+    expect(getEuclideanDistance(nodes[0], nodes[1])).toBeCloseTo(50);
+    expect(getEuclideanDistance(nodes[0], nodes[2])).toBeCloseTo(100);
+  });
+
   it('should work with minimal graph', async () => {
     const nodes = [
       { id: 'a', data: {} },
