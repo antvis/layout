@@ -90,11 +90,14 @@ export const buildLayerGraph = (
       // console.log(v);
 
       if (v.data.hasOwnProperty('minRank')) {
-        result.updateNodeData(v.id, {
-          ...v.data,
-          borderLeft: [(v.data.borderLeft as ID[])?.[rank - v.data.minRank!]],
-          borderRight: [(v.data.borderRight as ID[])?.[rank - v.data.minRank!]],
-        });
+        // The layer graph shares node data with the original graph, so assign
+        // a new object instead of merging into it; otherwise the original
+        // borderLeft/borderRight arrays get overwritten. sortSubgraph reads a
+        // single border node id per layer, as in dagre.
+        result.getNode(v.id).data = {
+          borderLeft: (v.data.borderLeft as ID[])?.[rank - v.data.minRank!],
+          borderRight: (v.data.borderRight as ID[])?.[rank - v.data.minRank!],
+        } as NodeData;
       }
     }
   });
