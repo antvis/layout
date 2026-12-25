@@ -84,28 +84,38 @@ describe('layout circular', () => {
   });
 
   it.each([
-    [0, 100],
-    [100, 0],
-  ])(
-    'should interpolate from radius %i to %i',
-    async (startRadius, endRadius) => {
-      const layout = new CircularLayout({
-        center: [20, 30],
-        startRadius,
-        endRadius,
-      });
-      await layout.execute({
-        nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
-        edges: [],
-      });
-
-      const { nodes } = calculatePositions(layout);
-      [startRadius, 50, endRadius].forEach((expected, i) => {
-        const { x, y } = nodes[i];
-        expect(Math.hypot(x - 20, y - 30)).toBeCloseTo(expected);
-      });
+    { options: { startRadius: 0, endRadius: 100 }, expected: [0, 50, 100] },
+    { options: { startRadius: 100, endRadius: 0 }, expected: [100, 50, 0] },
+    { options: { startRadius: 0 }, expected: [0, 0, 0] },
+    { options: { endRadius: 0 }, expected: [0, 0, 0] },
+    { options: { startRadius: 20, endRadius: 80 }, expected: [20, 50, 80] },
+    {
+      options: { radius: 30, startRadius: 0, endRadius: 100 },
+      expected: [30, 30, 30],
     },
-  );
+    {
+      options: { radius: 0, startRadius: 20, endRadius: 80 },
+      expected: [20, 50, 80],
+    },
+    { options: {}, expected: [60, 60, 60] },
+  ])('radius selection for $options', async ({ options, expected }) => {
+    const layout = new CircularLayout({
+      width: 120,
+      height: 160,
+      center: [20, 30],
+      ...options,
+    });
+    await layout.execute({
+      nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
+      edges: [],
+    });
+
+    const { nodes } = calculatePositions(layout);
+    expected.forEach((distance, i) => {
+      const { x, y } = nodes[i];
+      expect(Math.hypot(x - 20, y - 30)).toBeCloseTo(distance);
+    });
+  });
 
   it('should render counterclockwise with radius range', async () => {
     await circular.execute(data, {

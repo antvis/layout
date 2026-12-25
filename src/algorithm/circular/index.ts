@@ -99,10 +99,13 @@ export class CircularLayout extends BaseLayout<CircularLayoutOptions> {
       const node = nodes[i];
       // Calculate radius for this node
       let r = radius;
-      if (!r && !isNil(startRadius) && !isNil(endRadius)) {
-        r = startRadius + (i * (endRadius - startRadius)) / (n - 1);
-      } else if (!r) {
-        r = 10 + (i * 100) / (n - 1);
+      if (!r) {
+        // An interpolated zero places the node at the center. Only fall back
+        // when there is no range to interpolate.
+        r =
+          isNil(startRadius) || isNil(endRadius)
+            ? 10 + (i * 100) / (n - 1)
+            : startRadius + (i * (endRadius - startRadius)) / (n - 1);
       }
 
       // Calculate angle for this node
