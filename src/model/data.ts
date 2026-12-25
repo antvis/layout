@@ -61,7 +61,7 @@ export class GraphLib<
       this.buildNodeIndexCache();
     }
     const nodeId = this.indexNodeCache!.get(index);
-    return nodeId ? this.nodeMap.get(nodeId) : undefined;
+    return isNil(nodeId) ? undefined : this.nodeMap.get(nodeId);
   }
 
   public nodeIndexOf(id: ID): number {
