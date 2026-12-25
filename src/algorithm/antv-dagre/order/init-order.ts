@@ -14,10 +14,9 @@ import { DagreGraph } from '../graph';
  */
 export const initOrder = (g: DagreGraph) => {
   const visited: Record<string, boolean> = {};
-  // const simpleNodes = g.getAllNodes().filter((v) => {
-  //   return !g.getChildren(v.id)?.length;
-  // });
-  const simpleNodes = g.getAllNodes();
+  const simpleNodes = g.getAllNodes().filter((v) => {
+    return !g.getChildren(v.id)?.length;
+  });
   const nodeRanks = simpleNodes.map((v) => v.data.rank! ?? -Infinity);
 
   const maxRank = Math.max(...nodeRanks);
@@ -45,15 +44,25 @@ export const initOrder = (g: DagreGraph) => {
     visited[n.id] = true;
   });
 
-  orderedVs?.forEach((n) =>
-    g.dfsTree(n.id, (node) => {
-      if (visited.hasOwnProperty(node.id)) return true;
-      visited[node.id] = true;
+  // Iterative pre-order DFS along successors, so long chains do not exceed
+  // the call stack. Successors are pushed in reverse to keep their order.
+  const dfs = (startId: ID) => {
+    const stack: ID[] = [startId];
+    while (stack.length > 0) {
+      const id = stack.pop()!;
+      if (visited.hasOwnProperty(id)) continue;
+      visited[id] = true;
+      const node = g.getNode(id);
       if (!isNaN(node.data.rank!)) {
-        layers[node.data.rank!].push(node.id);
+        layers[node.data.rank!].push(id);
       }
-    }),
-  );
+      const successors = g.getSuccessors(id);
+      for (let i = successors.length - 1; i >= 0; i--) {
+        stack.push(successors[i].id);
+      }
+    }
+  };
+  orderedVs?.forEach((n) => dfs(n.id));
 
   return layers;
 };
