@@ -1,3 +1,4 @@
+import type { ID } from '../../types';
 import type { BaseLayoutOptions } from '../types';
 
 export interface IndentedLayoutOptions extends BaseLayoutOptions {
@@ -8,7 +9,7 @@ export interface IndentedLayoutOptions extends BaseLayoutOptions {
   /** Layout direction. Defaults to 'LR'. */
   direction?: 'LR' | 'RL';
   /** Explicit root node id. */
-  rootId?: string;
+  rootId?: ID;
   /** Palette written to data._nodeColor by depth. */
   nodeColors?: string[];
   /** Palette written to data._edgeColor by depth. */

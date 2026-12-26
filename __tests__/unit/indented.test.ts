@@ -2,6 +2,34 @@ import { IndentedLayout } from '@/src/algorithm/indented';
 import type { GraphData } from '@/src/types';
 
 describe('layout indented', () => {
+  it('keeps numeric and string IDs distinct in the same tree', async () => {
+    const data: GraphData = {
+      nodes: [{ id: 0 }, { id: '0' }, { id: 'leaf' }],
+      edges: [
+        { source: 0, target: '0' },
+        { source: '0', target: 'leaf' },
+      ],
+    };
+    const layout = new IndentedLayout({ rootId: 0 });
+    await layout.execute(data);
+
+    const positions: number[][] = [];
+    layout.forEachNode((node) => positions.push([node.x, node.y]));
+    expect(positions).toEqual([[0, 0], [80, 40], [160, 80]]);
+    expect(data.nodes.map((node) => node.data.depth)).toEqual([0, 1, 2]);
+  });
+
+  it('still resolves string references to an unambiguous numeric ID', async () => {
+    const data: GraphData = {
+      nodes: [{ id: 0 }, { id: 1 }],
+      edges: [{ source: '0', target: '1' }],
+    };
+    const layout = new IndentedLayout({ rootId: '0' });
+    await layout.execute(data);
+
+    expect(data.nodes.map((node) => node.data.depth)).toEqual([0, 1]);
+  });
+
   it('should layout DFS rows with depth metadata', async () => {
     const data: GraphData = {
       nodes: [
