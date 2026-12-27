@@ -79,6 +79,22 @@ describe('layout mds', () => {
     expect(positions.nodes[0].y).toBe(20);
   });
 
+  it('uses one link distance when there are no reachable pairs', async () => {
+    const layout = new MDSLayout({ center: [10, 20], linkDistance: 30 });
+    await layout.execute({
+      nodes: [
+        { id: 'a', data: {} },
+        { id: 'b', data: {} },
+      ],
+      edges: [],
+    });
+
+    const [a, b] = calculatePositions(layout).nodes;
+    expect((a.x + b.x) / 2).toBeCloseTo(10);
+    expect((a.y + b.y) / 2).toBeCloseTo(20);
+    expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeCloseTo(30);
+  });
+
   it('should layout unconnected graph', async () => {
     const unconnectedGraph = {
       nodes: [

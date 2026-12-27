@@ -59,7 +59,9 @@ export class MDSLayout extends BaseLayout<MDSLayoutOptions> {
  * Handle Infinity values in the distance matrix by replacing them with the maximum finite distance.
  */
 const handleInfinity = (distances: Matrix) => {
-  let maxDistance = Number.NEGATIVE_INFINITY;
+  // With only isolated nodes the diagonal zeros are the only finite
+  // distances. Use one hop so the scaled matrix still separates nodes.
+  let maxDistance = 1;
 
   const infList: [number, number][] = [];
   const n = distances.length;
