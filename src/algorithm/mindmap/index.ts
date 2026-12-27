@@ -26,7 +26,6 @@ interface TreeNode {
   width: number;
   height: number;
   side?: 'left' | 'right';
-  depth: number;
   original: GraphNode;
 }
 
@@ -76,7 +75,6 @@ export class MindmapLayout extends BaseLayout<MindmapLayoutOptions> {
         y: 0,
         width: 0,
         height: 0,
-        depth: 0,
         original: node,
       });
     });
@@ -108,24 +106,23 @@ export class MindmapLayout extends BaseLayout<MindmapLayoutOptions> {
     const visited = new Set<string>();
     const visiting = new Set<string>();
 
-    const buildChildren = (node: TreeNode, depth: number): void => {
+    const buildChildren = (node: TreeNode): void => {
       if (visiting.has(node.id) || visited.has(node.id)) return;
       visiting.add(node.id);
       visited.add(node.id);
-      node.depth = depth;
 
       for (const childId of childrenMap.get(node.id) ?? []) {
         if (visiting.has(childId) || visited.has(childId)) continue;
         const child = nodeMap.get(childId);
         if (!child) continue;
         node.children.push(child);
-        buildChildren(child, depth + 1);
+        buildChildren(child);
       }
 
       visiting.delete(node.id);
     };
 
-    buildChildren(rootNode, 0);
+    buildChildren(rootNode);
 
     const toCallbackNode = (node: TreeNode): GraphNode => node.original;
 
@@ -139,20 +136,14 @@ export class MindmapLayout extends BaseLayout<MindmapLayoutOptions> {
     const assignSides = (node: TreeNode, parentSide?: 'left' | 'right'): void => {
       if (node.children.length === 0) return;
 
-      if (node.depth === 0) {
-        if (direction === 'H') {
-          node.children.forEach((child, index) => {
-            child.side = getSide(toCallbackNode(child), index, undefined);
-          });
-        } else {
-          const side = direction === 'LR' ? 'right' : 'left';
-          node.children.forEach((child) => {
-            child.side = side;
-          });
-        }
-      } else {
+      if (direction === 'H') {
         node.children.forEach((child, index) => {
           child.side = getSide(toCallbackNode(child), index, parentSide);
+        });
+      } else {
+        const side = direction === 'LR' ? 'right' : 'left';
+        node.children.forEach((child) => {
+          child.side = side;
         });
       }
 
