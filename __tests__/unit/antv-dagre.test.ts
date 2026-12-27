@@ -105,6 +105,41 @@ const data = {
 };
 
 describe('DagreLayout', () => {
+  it('keeps edges to and from a combo when sorting its children', async () => {
+    const dagre = new AntVDagreLayout({
+      sortByCombo: true,
+      controlPoints: true,
+    });
+    const nodes = [
+      { id: 'before' },
+      { id: 'group' },
+      { id: 'a', parentId: 'group' },
+      { id: 'b', parentId: 'group' },
+      { id: 'after' },
+    ];
+    const edges = [
+      { id: 'inside', source: 'a', target: 'b' },
+      { id: 'enter', source: 'before', target: 'group' },
+      { id: 'leave', source: 'group', target: 'after' },
+    ];
+
+    await dagre.execute({ nodes, edges });
+    const result = calculatePositions(dagre);
+    expect(result.nodes).toHaveLength(nodes.length);
+    result.nodes.forEach(({ x, y }) => {
+      expect(Number.isFinite(x)).toBe(true);
+      expect(Number.isFinite(y)).toBe(true);
+    });
+    expect(result.edges).toMatchObject(edges);
+    result.edges.forEach(({ points }) => {
+      expect(points?.length).toBeGreaterThan(0);
+      points!.forEach(([x, y]) => {
+        expect(Number.isFinite(x)).toBe(true);
+        expect(Number.isFinite(y)).toBe(true);
+      });
+    });
+  });
+
   it('should layout correctly with UR alignment.', async () => {
     //             +---+
     //             |-| |

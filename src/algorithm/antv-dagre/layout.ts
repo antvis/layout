@@ -112,6 +112,22 @@ const runLayout = (
 
   removeSelfEdges(g);
 
+  // Only leaves get a rank. Route edges incident to a compound node once
+  // its bounds have been computed from its children.
+  const parents = new Set<ID>();
+  g.getAllNodes().forEach(({ id }) => {
+    const parent = g.getParent(id);
+    if (parent) parents.add(parent.id);
+  });
+  const compoundEdges = parents.size
+    ? g
+        .getAllEdges()
+        .filter(
+          ({ source, target }) => parents.has(source) || parents.has(target),
+        )
+    : [];
+  compoundEdges.forEach(({ id }) => g.removeEdge(id));
+
   runAcyclic(g, acyclicer);
 
   const { nestingRoot, nodeRankFactor } = runNestingGraph(g);
@@ -165,6 +181,7 @@ const runLayout = (
 
   const { width, height } = translateGraph(g);
 
+  g.addEdges(compoundEdges);
   assignNodeIntersects(g);
 
   reversePointsForReversedEdges(g);
