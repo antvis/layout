@@ -49,18 +49,10 @@ export const getAdjMatrix = (model: GraphLib, directed: boolean): Matrix => {
   const n = model.nodeCount();
   const matrix: Matrix = Array.from({ length: n }, () => new Array(n));
 
-  // map node with index in data.nodes
-  const nodeMap: { [key: string]: number } = {};
-
-  let i = 0;
-  model.forEachNode((node) => {
-    nodeMap[node.id] = i++;
-  });
-
   model.forEachEdge((e) => {
-    const sIndex = nodeMap[e.source];
-    const tIndex = nodeMap[e.target];
-    if (sIndex === undefined || tIndex === undefined) return;
+    const sIndex = model.nodeIndexOf(e.source);
+    const tIndex = model.nodeIndexOf(e.target);
+    if (sIndex < 0 || tIndex < 0) return;
 
     matrix[sIndex][tIndex] = 1;
     if (!directed) {
@@ -77,17 +69,10 @@ export const getAdjList = (model: GraphLib, directed: boolean): Matrix => {
   const n = model.nodeCount();
   const adjList: Matrix = Array.from({ length: n }, () => [] as number[]);
 
-  // map node with index
-  const nodeMap: Record<string, number> = {};
-  let idx = 0;
-  model.forEachNode((node) => {
-    nodeMap[node.id] = idx++;
-  });
-
   model.forEachEdge((e) => {
-    const s = nodeMap[e.source];
-    const t = nodeMap[e.target];
-    if (s == null || t == null) return;
+    const s = model.nodeIndexOf(e.source);
+    const t = model.nodeIndexOf(e.target);
+    if (s < 0 || t < 0) return;
 
     adjList[s].push(t);
     if (!directed) adjList[t].push(s);

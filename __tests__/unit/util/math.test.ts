@@ -10,6 +10,32 @@ import {
   scaleMatrix,
 } from '@/src/util/math';
 
+test.each([true, false])(
+  'keeps numeric and string IDs distinct in both adjacency forms (directed=%s)',
+  (directed) => {
+    const model = new GraphLib({
+      nodes: [
+        { id: 1, data: {} },
+        { id: '1', data: {} },
+        { id: 'end', data: {} },
+      ],
+      edges: [
+        { id: 'ab', source: 1, target: '1', data: {} },
+        { id: 'bc', source: '1', target: 'end', data: {} },
+      ],
+    });
+
+    const neighbors = directed ? [[1], [2], []] : [[1], [0, 2], [1]];
+    expect(getAdjList(model, directed)).toEqual(neighbors);
+    const matrix = getAdjMatrix(model, directed);
+    neighbors.forEach((targets, i) => {
+      neighbors.forEach((_, j) => {
+        expect(matrix[i][j]).toBe(targets.includes(j) ? 1 : undefined);
+      });
+    });
+  },
+);
+
 describe('getAdjMatrix', () => {
   test('should create adjacency matrix for undirected graph', () => {
     const nodes: NodeData[] = [
