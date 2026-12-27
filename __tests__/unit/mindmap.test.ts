@@ -52,6 +52,25 @@ describe('layout mindmap', () => {
     ]);
   });
 
+  it('should keep descendants to the left in RL direction', async () => {
+    const layout = new MindmapLayout({ direction: 'RL' });
+    await layout.execute(createData());
+
+    const positions = getPositions(layout);
+    expect(positions.left.x).toBe(-220);
+    expect(positions['left-leaf'].x).toBe(-440);
+  });
+
+  it('should ignore getSide below the root in LR direction', async () => {
+    const layout = new MindmapLayout({
+      direction: 'LR',
+      getSide: () => 'left',
+    });
+    await layout.execute(createData());
+
+    expect(getPositions(layout)['right-leaf'].x).toBe(440);
+  });
+
   it('should respect node sizes and gaps in LR and RL directions', async () => {
     for (const direction of ['LR', 'RL'] as const) {
       const layout = new MindmapLayout({
