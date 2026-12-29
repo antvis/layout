@@ -26,6 +26,7 @@ const DEFAULT_OPTIONS: ComboCombinedLayoutOptions = {
     !comboId
       ? { type: 'force', preventOverlap: true }
       : { type: 'concentric', preventOverlap: true },
+  node: (datum) => ({ isCombo: datum.isCombo }),
   nodeSize: 20,
   nodeSpacing: 0,
   comboPadding: 10,
