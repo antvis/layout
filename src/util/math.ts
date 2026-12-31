@@ -202,111 +202,35 @@ export const graphTreeDfs = (
 };
 
 /**
- * Use Johnson + Dijkstra to compute APSP for sparse graph.
- * Fully compatible with floydWarshall(adjMatrix).
+ * All-pairs shortest paths for the unit-weight adjacency lists used by MDS
+ * and radial layouts. Keep the existing name for callers of this utility.
  */
-
 export function johnson(adjList: Matrix): Matrix {
   const n = adjList.length;
+  const distances: Matrix = new Array(n);
+  const queue = new Uint32Array(n);
 
-  // Step 1: add a dummy node q connected to all nodes with weight 0
-  const h = new Array(n).fill(0);
+  for (let source = 0; source < n; source++) {
+    const dist = new Array<number>(n).fill(Infinity);
+    distances[source] = dist;
+    dist[source] = 0;
+    queue[0] = source;
+    let tail = 1;
 
-  // Bellman-Ford to compute potentials h(v)
-  // 因为权重全是 1，无负边，可直接跳过 BF，h 全 0 即可
-
-  // Step 2: reweight edges
-  // 因为 h(u)=h(v)=0，reweight 后仍然是 1，省略 reweight 过程
-
-  // Step 3: run Dijkstra from each node
-  const distAll: Matrix = Array.from({ length: n }, () =>
-    new Array(n).fill(Infinity),
-  );
-
-  for (let s = 0; s < n; s++) {
-    distAll[s] = dijkstra(adjList, s);
-  }
-
-  return distAll;
-}
-
-/**
- * Dijkstra algorithm to find shortest paths from source to all nodes.
- */
-function dijkstra(adjList: number[][], source: number): number[] {
-  const n = adjList.length;
-  const dist = new Array(n).fill(Infinity);
-  dist[source] = 0;
-
-  // Minimal binary heap
-  const heap = new MinHeap();
-  heap.push([0, source]); // [distance, node]
-
-  while (!heap.empty()) {
-    const [d, u] = heap.pop();
-    if (d !== dist[u]) continue;
-
-    const neighbors = adjList[u];
-    for (let i = 0; i < neighbors.length; i++) {
-      const v = neighbors[i];
-      const nd = d + 1;
-      if (nd < dist[v]) {
-        dist[v] = nd;
-        heap.push([nd, v]);
+    // Every edge costs one hop, so BFS discovers each node at its shortest
+    // distance. Mark it on enqueue to keep the queue bounded by n.
+    for (let head = 0; head < tail; head++) {
+      const node = queue[head];
+      const neighbors = adjList[node];
+      for (let i = 0; i < neighbors.length; i++) {
+        const next = neighbors[i];
+        if (dist[next] === Infinity) {
+          dist[next] = dist[node] + 1;
+          queue[tail++] = next;
+        }
       }
     }
   }
 
-  return dist;
-}
-
-class MinHeap {
-  private data: [number, number][] = [];
-
-  push(item: [number, number]) {
-    this.data.push(item);
-    this.bubbleUp(this.data.length - 1);
-  }
-
-  pop(): [number, number] {
-    const top = this.data[0];
-    const end = this.data.pop()!;
-    if (this.data.length > 0) {
-      this.data[0] = end;
-      this.bubbleDown(0);
-    }
-    return top;
-  }
-
-  empty() {
-    return this.data.length === 0;
-  }
-
-  private bubbleUp(pos: number) {
-    const data = this.data;
-    while (pos > 0) {
-      const parent = (pos - 1) >> 1;
-      if (data[parent][0] <= data[pos][0]) break;
-      [data[parent], data[pos]] = [data[pos], data[parent]];
-      pos = parent;
-    }
-  }
-
-  private bubbleDown(pos: number) {
-    const data = this.data;
-    const length = data.length;
-
-    while (true) {
-      const left = pos * 2 + 1;
-      const right = pos * 2 + 2;
-      let min = pos;
-
-      if (left < length && data[left][0] < data[min][0]) min = left;
-      if (right < length && data[right][0] < data[min][0]) min = right;
-      if (min === pos) break;
-
-      [data[pos], data[min]] = [data[min], data[pos]];
-      pos = min;
-    }
-  }
+  return distances;
 }

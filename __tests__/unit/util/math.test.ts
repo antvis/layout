@@ -660,6 +660,25 @@ describe('getLayoutBBox', () => {
   });
 
   describe('johnson', () => {
+    test('keeps independent distances across overlapping paths and unreachable sources', () => {
+      // The first traversal fills the queue. Later ones reach only a subset.
+      const adjList = [[0, 1, 1, 2], [3, 4], [3, 4], [5], [5], [3]];
+      const matrix = adjList.map((neighbors) =>
+        adjList.map((_, i) => (neighbors.includes(i) ? 1 : 0)),
+      );
+      const distances = johnson(adjList);
+      expect(distances).toEqual(floydWarshall(matrix));
+      expect(distances[0]).toEqual([0, 1, 1, 2, 2, 3]);
+      expect(distances[5]).toEqual([
+        Infinity,
+        Infinity,
+        Infinity,
+        1,
+        Infinity,
+        0,
+      ]);
+    });
+
     test('should compute shortest paths for simple graph', () => {
       const adjList = [[1], [0, 2], [1, 3], [2]];
 
